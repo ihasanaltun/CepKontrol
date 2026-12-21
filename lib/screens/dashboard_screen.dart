@@ -16,102 +16,214 @@ class DashboardScreen extends StatelessWidget {
         .fold(0.0, (sum, item) => sum + item.amount);
 
     const monthlyBudget = 5000.0;
-    final remainingDays = DateTime(DateTime.now().year, DateTime.now().month + 1, 0).day -
-        DateTime.now().day;
+    final now = DateTime.now();
+    final remainingDays = DateTime(now.year, now.month + 1, 0).day - now.day;
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('CepKontrol'),
+        title: const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'CepKontrol',
+              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 22),
+            ),
+          ],
+        ),
         centerTitle: false,
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: CircleAvatar(
+              radius: 18,
+              backgroundColor: Colors.teal.withOpacity(0.12),
+              child: const Icon(Icons.person_outline, color: Colors.teal, size: 20),
+            ),
+          ),
+        ],
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 90),
         children: [
           DailyLimitCard(
             monthlyBudget: monthlyBudget,
             totalExpense: totalExpense,
-            remainingDays: remainingDays == 0 ? 1 : remainingDays,
+            remainingDays: remainingDays,
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 18),
           Row(
             children: [
               Expanded(
-                child: Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text('Toplam Gelir', style: TextStyle(color: Colors.grey)),
-                        const SizedBox(height: 4),
-                        Text(
-                          '+${totalIncome.toStringAsFixed(0)} TL',
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.green,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                child: _SummaryMiniCard(
+                  title: 'Toplam Gelir',
+                  amount: '+${totalIncome.toStringAsFixed(0)} TL',
+                  icon: Icons.arrow_downward_rounded,
+                  color: const Color(0xFF10B981),
                 ),
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text('Toplam Gider', style: TextStyle(color: Colors.grey)),
-                        const SizedBox(height: 4),
-                        Text(
-                          '-${totalExpense.toStringAsFixed(0)} TL',
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.red,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                child: _SummaryMiniCard(
+                  title: 'Toplam Gider',
+                  amount: '-${totalExpense.toStringAsFixed(0)} TL',
+                  icon: Icons.arrow_upward_rounded,
+                  color: const Color(0xFFEF4444),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 24),
-          const Text(
-            'Son Hareketler',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                'Son Hareketler',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+              Text(
+                '${mockTransactions.length} işlem',
+                style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
+              ),
+            ],
           ),
-          const SizedBox(height: 8),
-          ...mockTransactions.map(
-                (tx) => Card(
+          const SizedBox(height: 10),
+          ...mockTransactions.map((tx) {
+            final isIncome = tx.type == TransactionType.income;
+            final accentColor =
+            isIncome ? const Color(0xFF10B981) : const Color(0xFFEF4444);
+
+            return Container(
+              margin: const EdgeInsets.only(bottom: 10),
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surface,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: Theme.of(context).dividerColor.withOpacity(0.15),
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.03),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
               child: ListTile(
-                leading: CircleAvatar(
-                  backgroundColor: tx.type == TransactionType.income
-                      ? Colors.green.withValues(alpha: 0.15)
-                      : Colors.red.withValues(alpha: 0.15),
+                contentPadding:
+                const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                leading: Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: accentColor.withOpacity(0.12),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                   child: Icon(
-                    tx.type == TransactionType.income
-                        ? Icons.arrow_downward
-                        : Icons.arrow_upward,
-                    color: tx.type == TransactionType.income ? Colors.green : Colors.red,
+                    isIncome
+                        ? Icons.account_balance_wallet_outlined
+                        : Icons.shopping_bag_outlined,
+                    color: accentColor,
+                    size: 22,
                   ),
                 ),
-                title: Text(tx.title),
-                subtitle: Text('${tx.category} • ${tx.paymentMethod}'),
+                title: Text(
+                  tx.title,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 15,
+                  ),
+                ),
+                subtitle: Padding(
+                  padding: const EdgeInsets.only(top: 3),
+                  child: Text(
+                    '${tx.category} • ${tx.paymentMethod}',
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      color: Colors.grey.shade600,
+                    ),
+                  ),
+                ),
                 trailing: Text(
-                  '${tx.type == TransactionType.income ? '+' : '-'}${tx.amount.toStringAsFixed(0)} TL',
+                  '${isIncome ? '+' : '-'}${tx.amount.toStringAsFixed(0)} TL',
                   style: TextStyle(
+                    color: accentColor,
                     fontWeight: FontWeight.bold,
-                    color: tx.type == TransactionType.income ? Colors.green : Colors.red,
+                    fontSize: 15,
                   ),
                 ),
               ),
+            );
+          }),
+        ],
+      ),
+    );
+  }
+}
+
+class _SummaryMiniCard extends StatelessWidget {
+  final String title;
+  final String amount;
+  final IconData icon;
+  final Color color;
+
+  const _SummaryMiniCard({
+    required this.title,
+    required this.amount,
+    required this.icon,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: Theme.of(context).dividerColor.withOpacity(0.15),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.03),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: color.withOpacity(0.12),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(icon, color: color, size: 18),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Colors.grey.shade600,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  amount,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: color,
+                  ),
+                ),
+              ],
             ),
           ),
         ],
