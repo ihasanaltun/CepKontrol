@@ -22,12 +22,11 @@ class TransactionModel {
   });
 }
 
-// Aşama 1 için geçici örnek veriler (Dummy Data)
 final List<TransactionModel> mockTransactions = [
   TransactionModel(
     id: '1',
     title: 'KYK Bursu',
-    amount: 3000,
+    amount: 4000,
     category: 'Burs/Gelir',
     date: DateTime.now().subtract(const Duration(days: 5)),
     type: TransactionType.income,
