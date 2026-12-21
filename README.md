@@ -1,17 +1,22 @@
-# cep_kontrol
+CepKontrol
 
-A new Flutter project.
+CepKontrol, kullanıcıların günlük/aylık gelir-gider takibi yapabildiği, bütçe limiti belirleyebildiği ve harcama analizlerini görüntüleyebildiği Flutter tabanlı kişisel bütçe takip uygulamasıdır.
 
-## Getting Started
+Ekip Üyeleri ve Görev Dağılımı
 
-This project is a starting point for a Flutter application.
+Ekip Üyes - Sorumlu Olduğu Branch - Görev ve Modüller;
 
-A few resources to get you started if this is your first Flutter project:
+Hacı Hasan Altun `main` / `feat/core-db`, Proje iskeleti, `main.dart`, `transaction_model.dart`, `dashboard_screen.dart` (Ana Ekran), `daily_limit_card.dart`
+Muhammed Enes Yıldırım `feat/transactions-budget`, `transactions_screen.dart`, `add_edit_transaction_screen.dart`, `budget_settings_screen.dart`
+Abdurrahman Başer `feat/charts-api`, `analytics_currency_screen.dart`, `currency_model.dart`, `summary_metric_card.dart`
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+Proje Klasör Yapısı
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+text
+lib/
+├── models/      Veri modelleri (TransactionModel vb.)
+├── providers/   Durum yönetimi (State Management)
+├── screens/     Uygulama ekranları
+├── services/    Veritabanı ve API servisleri
+├── widgets/     Ortak kullanılan arayüz bileşenleri
+└── main.dart    Uygulama başlangıç ve navigasyon dosyası
