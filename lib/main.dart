@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/transactions_screen.dart';
-import 'screens/analytics_currency_screen.dart';
 import 'screens/budget_settings_screen.dart';
 import 'screens/add_edit_transaction_screen.dart';
 
@@ -72,7 +71,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
     final screens = [
       const DashboardScreen(),
       const TransactionsScreen(),
-      const AnalyticsCurrencyScreen(),
+      const Center(child: Text('Analiz Ekranı (Abdurrahman - Yakında)')),
       BudgetSettingsScreen(
         isDarkMode: widget.isDarkMode,
         onThemeChanged: widget.onThemeChanged,
