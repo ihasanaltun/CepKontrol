@@ -172,7 +172,10 @@ class _AddEditTransactionScreenState extends State<AddEditTransactionScreen> {
             child: const Text('Vazgeç'),
           ),
           FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: Colors.red),
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(context).colorScheme.error,
+              foregroundColor: Theme.of(context).colorScheme.onError,
+            ),
             onPressed: () => Navigator.pop(context, true),
             child: const Text('Sil'),
           ),
@@ -217,165 +220,170 @@ class _AddEditTransactionScreenState extends State<AddEditTransactionScreen> {
             IconButton(
               tooltip: 'İşlemi Sil',
               onPressed: _confirmDelete,
-              icon: const Icon(Icons.delete_outline, color: Colors.red),
+              icon: Icon(
+                Icons.delete_outline,
+                color: Theme.of(context).colorScheme.error,
+              ),
             ),
         ],
       ),
-      body: Form(
-        key: _formKey,
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            SegmentedButton<TransactionType>(
-              segments: const [
-                ButtonSegment<TransactionType>(
-                  value: TransactionType.expense,
-                  label: Text('Gider'),
-                  icon: Icon(Icons.arrow_upward),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 720),
+          child: Form(
+            key: _formKey,
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                SegmentedButton<TransactionType>(
+                  segments: const [
+                    ButtonSegment<TransactionType>(
+                      value: TransactionType.expense,
+                      label: Text('Gider'),
+                      icon: Icon(Icons.arrow_upward),
+                    ),
+                    ButtonSegment<TransactionType>(
+                      value: TransactionType.income,
+                      label: Text('Gelir'),
+                      icon: Icon(Icons.arrow_downward),
+                    ),
+                  ],
+                  selected: {_type},
+                  onSelectionChanged: (selection) {
+                    final newType = selection.first;
+                    setState(() {
+                      _type = newType;
+                      final targetList = newType == TransactionType.income
+                          ? _incomeCategories
+                          : _expenseCategories;
+                      if (!targetList.contains(_selectedCategory)) {
+                        _selectedCategory = targetList.first;
+                      }
+                    });
+                  },
                 ),
-                ButtonSegment<TransactionType>(
-                  value: TransactionType.income,
-                  label: Text('Gelir'),
-                  icon: Icon(Icons.arrow_downward),
+                const SizedBox(height: 20),
+                TextFormField(
+                  controller: _titleController,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: const InputDecoration(
+                    labelText: 'İşlem Başlığı',
+                    hintText: 'Örn: Üniversite Yemekhane, KYK Bursu',
+                    prefixIcon: Icon(Icons.title),
+                  ),
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) {
+                      return 'Lütfen bir başlık girin.';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: _amountController,
+                  keyboardType:
+                      const TextInputType.numberWithOptions(decimal: true),
+                  decoration: const InputDecoration(
+                    labelText: 'Tutar',
+                    hintText: '0.00',
+                    prefixIcon: Icon(Icons.currency_lira),
+                    suffixText: 'TL',
+                  ),
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) {
+                      return 'Lütfen tutar girin.';
+                    }
+                    final parsed =
+                        double.tryParse(value.trim().replaceAll(',', '.'));
+                    if (parsed == null || parsed <= 0) {
+                      return 'Geçerli bir pozitif tutar girin.';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 20),
+                Text(
+                  'Kategori',
+                  style: Theme.of(context)
+                      .textTheme
+                      .titleSmall
+                      ?.copyWith(fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: categories.map((category) {
+                    return ChoiceChip(
+                      label: Text(category),
+                      selected: _selectedCategory == category,
+                      onSelected: (_) {
+                        setState(() => _selectedCategory = category);
+                      },
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(height: 20),
+                Text(
+                  'Ödeme Yöntemi',
+                  style: Theme.of(context)
+                      .textTheme
+                      .titleSmall
+                      ?.copyWith(fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: paymentMethods.map((method) {
+                    return ChoiceChip(
+                      avatar: Icon(_paymentIcon(method), size: 18),
+                      label: Text(method),
+                      selected: _selectedPaymentMethod == method,
+                      onSelected: (_) {
+                        setState(() => _selectedPaymentMethod = method);
+                      },
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(height: 20),
+                Card(
+                  margin: EdgeInsets.zero,
+                  child: ListTile(
+                    leading: const Icon(Icons.calendar_today_outlined),
+                    title: const Text('İşlem Tarihi'),
+                    subtitle: Text(_formatDate(_selectedDate)),
+                    trailing: const Icon(Icons.chevron_right),
+                    onTap: _pickDate,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: _noteController,
+                  maxLines: 3,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: const InputDecoration(
+                    labelText: 'Not (İsteğe Bağlı)',
+                    hintText: 'İşlem hakkında ek bilgi...',
+                    alignLabelWithHint: true,
+                    prefixIcon: Icon(Icons.notes_outlined),
+                  ),
+                ),
+                const SizedBox(height: 24),
+                FilledButton.icon(
+                  onPressed: _saveTransaction,
+                  icon: Icon(_isEditing ? Icons.check : Icons.add),
+                  label: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    child: Text(
+                      _isEditing ? 'Değişiklikleri Kaydet' : 'İşlemi Kaydet',
+                      style: const TextStyle(fontSize: 16),
+                    ),
+                  ),
                 ),
               ],
-              selected: {_type},
-              onSelectionChanged: (selection) {
-                final newType = selection.first;
-                setState(() {
-                  _type = newType;
-                  final targetList = newType == TransactionType.income
-                      ? _incomeCategories
-                      : _expenseCategories;
-                  if (!targetList.contains(_selectedCategory)) {
-                    _selectedCategory = targetList.first;
-                  }
-                });
-              },
             ),
-            const SizedBox(height: 20),
-            TextFormField(
-              controller: _titleController,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
-                labelText: 'İşlem Başlığı',
-                hintText: 'Örn: Üniversite Yemekhane, KYK Bursu',
-                prefixIcon: Icon(Icons.title),
-                border: OutlineInputBorder(),
-              ),
-              validator: (value) {
-                if (value == null || value.trim().isEmpty) {
-                  return 'Lütfen bir başlık girin.';
-                }
-                return null;
-              },
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _amountController,
-              keyboardType:
-                  const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(
-                labelText: 'Tutar',
-                hintText: '0.00',
-                prefixIcon: Icon(Icons.currency_lira),
-                suffixText: 'TL',
-                border: OutlineInputBorder(),
-              ),
-              validator: (value) {
-                if (value == null || value.trim().isEmpty) {
-                  return 'Lütfen tutar girin.';
-                }
-                final parsed =
-                    double.tryParse(value.trim().replaceAll(',', '.'));
-                if (parsed == null || parsed <= 0) {
-                  return 'Geçerli bir pozitif tutar girin.';
-                }
-                return null;
-              },
-            ),
-            const SizedBox(height: 20),
-            Text(
-              'Kategori',
-              style: Theme.of(context)
-                  .textTheme
-                  .titleSmall
-                  ?.copyWith(fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: categories.map((category) {
-                return ChoiceChip(
-                  label: Text(category),
-                  selected: _selectedCategory == category,
-                  onSelected: (_) {
-                    setState(() => _selectedCategory = category);
-                  },
-                );
-              }).toList(),
-            ),
-            const SizedBox(height: 20),
-            Text(
-              'Ödeme Yöntemi',
-              style: Theme.of(context)
-                  .textTheme
-                  .titleSmall
-                  ?.copyWith(fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: paymentMethods.map((method) {
-                return ChoiceChip(
-                  avatar: Icon(_paymentIcon(method), size: 18),
-                  label: Text(method),
-                  selected: _selectedPaymentMethod == method,
-                  onSelected: (_) {
-                    setState(() => _selectedPaymentMethod = method);
-                  },
-                );
-              }).toList(),
-            ),
-            const SizedBox(height: 20),
-            Card(
-              margin: EdgeInsets.zero,
-              child: ListTile(
-                leading: const Icon(Icons.calendar_today_outlined),
-                title: const Text('İşlem Tarihi'),
-                subtitle: Text(_formatDate(_selectedDate)),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: _pickDate,
-              ),
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              controller: _noteController,
-              maxLines: 3,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: const InputDecoration(
-                labelText: 'Not (İsteğe Bağlı)',
-                hintText: 'İşlem hakkında ek bilgi...',
-                alignLabelWithHint: true,
-                prefixIcon: Icon(Icons.notes_outlined),
-                border: OutlineInputBorder(),
-              ),
-            ),
-            const SizedBox(height: 24),
-            FilledButton.icon(
-              onPressed: _saveTransaction,
-              icon: Icon(_isEditing ? Icons.check : Icons.add),
-              label: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                child: Text(
-                  _isEditing ? 'Değişiklikleri Kaydet' : 'İşlemi Kaydet',
-                  style: const TextStyle(fontSize: 16),
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
