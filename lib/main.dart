@@ -3,6 +3,7 @@ import 'screens/dashboard_screen.dart';
 import 'screens/transactions_screen.dart';
 import 'screens/budget_settings_screen.dart';
 import 'screens/add_edit_transaction_screen.dart';
+import 'screens/analytics_currency_screen.dart';
 
 void main() {
   runApp(const CepKontrolApp());
@@ -71,7 +72,7 @@ class _MainNavigationShellState extends State<MainNavigationShell> {
     final screens = [
       const DashboardScreen(),
       const TransactionsScreen(),
-      const Center(child: Text('Analiz Ekranı (Abdurrahman - Yakında)')),
+      const AnalyticsCurrencyScreen(),
       BudgetSettingsScreen(
         isDarkMode: widget.isDarkMode,
         onThemeChanged: widget.onThemeChanged,
